@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../models/transaction_model.dart';
+import '../models/transaction.dart';
+import '../models/category.dart';
+import '../models/transaction_type.dart';
 
 class TransactionService {
   static const String _transactionsKey = 'transactions';
@@ -45,7 +47,26 @@ class TransactionService {
     return await saveTransactions(transactions);
   }
 
-  Map<String, double> getCategoryTotals() {
+  Future<List<Category>> getCategories() async {
+    final prefs = await SharedPreferences.getInstance();
+    final categoriesJson = prefs.getString(_categoriesKey);
+
+    if (categoriesJson == null) {
+      await saveCategories(Category.defaultCategories);
+      return Category.defaultCategories;
+    }
+
+    final List<dynamic> decoded = jsonDecode(categoriesJson);
+    return decoded.map((json) => Category.fromJson(json)).toList();
+  }
+
+  Future<bool> saveCategories(List<Category> categories) async {
+    final prefs = await SharedPreferences.getInstance();
+    final categoriesJson = jsonEncode(categories);
+    return await prefs.setString(_categoriesKey, categoriesJson);
+  }
+
+  Future<Map<String, double>> getCategoryTotals() async {
     final transactions = await getTransactions();
 
     Map<String, double> totals = {};
@@ -62,7 +83,7 @@ class TransactionService {
     return totals;
   }
 
-  Map<String, double> getMonthlyTotals() {
+  Future<Map<String, double>> getMonthlyTotals() async {
     final transactions = await getTransactions();
     final now = DateTime.now();
     final currentMonth = DateTime(now.year, now.month);
@@ -83,14 +104,14 @@ class TransactionService {
     return totals;
   }
 
-  List<Transaction> filterTransactionsByCategory(String category) {
+  Future<List<Transaction>> filterTransactionsByCategory(String category) async {
     final transactions = await getTransactions();
     return transactions
         .where((t) => t.category == category)
         .toList();
   }
 
-  List<Transaction> filterTransactionsByDateRange(DateTime startDate, DateTime endDate) {
+  Future<List<Transaction>> filterTransactionsByDateRange(DateTime startDate, DateTime endDate) async {
     final transactions = await getTransactions();
     return transactions
         .where((t) => t.date.isAfter(startDate.subtract(Duration(days: 1))) &&
