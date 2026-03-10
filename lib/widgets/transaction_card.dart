@@ -51,7 +51,7 @@ class TransactionCard extends StatelessWidget {
               ),
             ),
             Text(
-              '\$${transaction.amount.toStringAsFixed(2)}',
+              '¥${transaction.amount.toStringAsFixed(2)}',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -65,37 +65,37 @@ class TransactionCard extends StatelessWidget {
   }
 
   IconData _getCategoryIcon(String category) {
-    switch (category.toLowerCase()) {
-      case 'food':
+    switch (category) {
+      case '餐饮':
         return Icons.restaurant;
-      case 'transport':
-        return Icons.directions_car;
-      case 'shopping':
+      case '购物':
         return Icons.shopping_bag;
-      case 'entertainment':
+      case '交通':
+        return Icons.directions_car;
+      case '娱乐':
         return Icons.movie;
-      case 'bills':
-        return Icons.receipt_long;
-      case 'health':
+      case '医疗':
         return Icons.local_hospital;
+      case '教育':
+        return Icons.school;
       default:
         return Icons.category;
     }
   }
 
   Color _getCategoryColor(String category) {
-    switch (category.toLowerCase()) {
-      case 'food':
-        return Colors.orange;
-      case 'transport':
-        return Colors.blue;
-      case 'shopping':
-        return Colors.purple;
-      case 'entertainment':
-        return Colors.pink;
-      case 'bills':
+    switch (category) {
+      case '餐饮':
         return Colors.red;
-      case 'health':
+      case '购物':
+        return Colors.blue;
+      case '交通':
+        return Colors.green;
+      case '娱乐':
+        return Colors.orange;
+      case '医疗':
+        return Colors.purple;
+      case '教育':
         return Colors.teal;
       default:
         return Colors.grey;

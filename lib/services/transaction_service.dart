@@ -119,6 +119,13 @@ class TransactionService {
         .toList();
   }
 
+  Future<List<Transaction>> getTransactionsByDate(DateTime date) async {
+    final transactions = await getTransactions();
+    return transactions
+        .where((t) => isSameDay(t.date, date))
+        .toList();
+  }
+
   bool isSameDay(DateTime a, DateTime b) {
     return a.year == b.year &&
            a.month == b.month &&
