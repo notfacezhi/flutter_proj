@@ -41,7 +41,7 @@ class TransactionCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    transaction.time,
+                    '${transaction.date.year}-${transaction.date.month.toString().padLeft(2, '0')}-${transaction.date.day.toString().padLeft(2, '0')}',
                     style: TextStyle(
                       fontSize: 14,
                       color: Colors.grey[600],
