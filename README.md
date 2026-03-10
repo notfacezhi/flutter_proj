@@ -30,3 +30,4 @@
 flutter pub get
 flutter run
 ```
+# flutter_proj
