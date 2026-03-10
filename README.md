@@ -1,17 +1,32 @@
-# flutter_proj
+# 个人记账应用
 
-A new Flutter project.
+一个简单的个人记账应用，用于快速记录餐饮和购物消费。
 
-## Getting Started
+## 功能特点
 
-This project is a starting point for a Flutter application.
+- 快速记账：点击按钮 → 选择类别 → 输入金额
+- 消费统计：显示各类别占比和总计
+- 历史记录：按日期查看消费记录
+- 数据持久化：本地存储所有记录
 
-A few resources to get you started if this is your first Flutter project:
+## 使用方法
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+1. 点击右下角的加号按钮添加新记录
+2. 选择消费类别（餐饮/购物）
+3. 输入金额
+4. 点击保存完成记录
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## 技术栈
+
+- Flutter 3.11+
+- fl_chart - 图表展示
+- Provider - 状态管理
+- shared_preferences - 本地存储
+- intl - 日期格式化
+
+## 运行项目
+
+```bash
+flutter pub get
+flutter run
+```
