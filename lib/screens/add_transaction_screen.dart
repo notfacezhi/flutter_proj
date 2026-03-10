@@ -1,195 +1,150 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../providers/transaction_provider.dart';
 import '../models/transaction.dart';
-import '../models/category.dart';
+import '../widgets/category_selector.dart';
 
 class AddTransactionScreen extends StatefulWidget {
-  const AddTransactionScreen({super.key});
+  final Transaction? existingTransaction;
+
+  const AddTransactionScreen({
+    super.key,
+    this.existingTransaction,
+  });
 
   @override
   State<AddTransactionScreen> createState() => _AddTransactionScreenState();
 }
 
 class _AddTransactionScreenState extends State<AddTransactionScreen> {
-  Category? _selectedCategory;
-  double _amount = 0.0;
-  final TextEditingController _amountController = TextEditingController();
-  final List<String> _quickAmounts = ['10', '50', '100'];
+  String? _selectedCategory;
+  double _amount = 0;
+  final _controller = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.existingTransaction != null) {
+      _selectedCategory = widget.existingTransaction!.category;
+      _amount = widget.existingTransaction!.amount;
+      _controller.text = _amount.toString();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Add Transaction'),
+        title: Text(widget.existingTransaction == null ? '添加记录' : '编辑记录'),
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
-      body: Consumer<TransactionProvider>(
-        builder: (context, transactionProvider, child) {
-          return Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (_selectedCategory == null)
-                  _buildCategorySelector(transactionProvider)
-                else
-                  _buildAmountInput(transactionProvider),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildCategorySelector(TransactionProvider transactionProvider) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Select Category',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 16),
-        Wrap(
-          spacing: 8.0,
-          runSpacing: 8.0,
-          children: transactionProvider.categories.map((category) {
-            return ChoiceChip(
-              label: Text(category.name),
-              selected: _selectedCategory == category,
-              onSelected: (selected) {
-                setState(() {
-                  _selectedCategory = selected ? category : null;
-                });
-              },
-              selectedColor: category.color,
-              backgroundColor: category.color.withOpacity(0.3),
-              labelStyle: TextStyle(
-                color: selected ? Colors.white : category.color,
+      body: Column(
+        children: [
+          if (_selectedCategory == null)
+            Expanded(
+              child: Center(
+                child: CategorySelector(
+                  onCategorySelected: (category) {
+                    setState(() {
+                      _selectedCategory = category;
+                    });
+                  },
+                ),
               ),
-            );
-          }).toList(),
-        ),
-      ],
+            )
+          else
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    Text(
+                      '$_selectedCategory',
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    TextField(
+                      controller: _controller,
+                      keyboardType: TextInputType.numberWithOptions(decimal: true),
+                      decoration: InputDecoration(
+                        labelText: '金额',
+                        prefix: const Text('¥ '),
+                        border: const OutlineInputBorder(),
+                      ),
+                      onChanged: (value) {
+                        if (value.isNotEmpty) {
+                          _amount = double.parse(value);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 32),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _buildQuickAmountButton('10'),
+                        _buildQuickAmountButton('50'),
+                        _buildQuickAmountButton('100'),
+                      ],
+                    ),
+                    const Spacer(),
+                    ElevatedButton(
+                      onPressed: _saveTransaction,
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: Size(double.infinity, 50),
+                      ),
+                      child: const Text('保存'),
+                    ),
+                    const SizedBox(height: 16),
+                    TextButton(
+                      onPressed: () {
+                        setState(() {
+                          _selectedCategory = null;
+                        });
+                      },
+                      child: const Text('重新选择类别'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
-  Widget _buildAmountInput(TransactionProvider transactionProvider) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () {
-                setState(() {
-                  _selectedCategory = null;
-                  _amount = 0.0;
-                  _amountController.clear();
-                });
-              },
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'Enter Amount',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-        const SizedBox(height: 24),
-        Text(
-          _selectedCategory!.name,
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: _selectedCategory!.color,
-          ),
-        ),
-        const SizedBox(height: 16),
-        TextField(
-          controller: _amountController,
-          keyboardType: TextInputType.numberWithOptions(decimal: true),
-          style: const TextStyle(fontSize: 32),
-          decoration: const InputDecoration(
-            hintText: '0.00',
-            border: InputBorder.none,
-            contentPadding: EdgeInsets.zero,
-          ),
-          onChanged: (value) {
-            setState(() {
-              _amount = double.tryParse(value) ?? 0.0;
-            });
-          },
-        ),
-        const SizedBox(height: 24),
-        Text(
-          'Quick Amounts',
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8.0,
-          runSpacing: 8.0,
-          children: _quickAmounts.map((amount) {
-            return OutlinedButton(
-              onPressed: () {
-                setState(() {
-                  _amount = double.parse(amount);
-                  _amountController.text = amount;
-                });
-              },
-              child: Text('\$${amount}'),
-            );
-          }).toList(),
-        ),
-        const SizedBox(height: 32),
-        ElevatedButton(
-          onPressed: () {
-            _saveTransaction(transactionProvider);
-          },
-          child: const Text('Save Transaction'),
-        ),
-      ],
+  Widget _buildQuickAmountButton(String amount) {
+    return ElevatedButton(
+      onPressed: () {
+        setState(() {
+          _amount = double.parse(amount);
+          _controller.text = amount;
+        });
+      },
+      child: Text('¥$amount'),
     );
   }
 
-  void _saveTransaction(TransactionProvider transactionProvider) {
+  void _saveTransaction() {
     if (_selectedCategory == null || _amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a category and enter an amount'),
-        ),
+        const SnackBar(content: Text('请选择类别并输入有效金额')),
       );
       return;
     }
 
-    final transaction = Transaction(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      type: _selectedCategory!.type,
+    final transaction = Transaction.create(
       amount: _amount,
-      description: _selectedCategory!.name,
-      date: DateTime.now(),
       category: _selectedCategory!,
+      date: widget.existingTransaction?.date,
     );
 
-    transactionProvider.addTransaction(transaction);
-
-    // Reset form
-    setState(() {
-      _selectedCategory = null;
-      _amount = 0.0;
-      _amountController.clear();
-    });
-
-    // Navigate back
-    Navigator.pop(context);
+    Navigator.of(context).pop(transaction);
   }
 
   @override
   void dispose() {
-    _amountController.dispose();
+    _controller.dispose();
     super.dispose();
   }
 }

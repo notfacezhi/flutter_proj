@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'transaction_type.dart';
 
 class Transaction {
@@ -19,6 +18,24 @@ class Transaction {
     this.note,
     required this.type,
   });
+
+  // Factory constructor for creating new transactions
+  factory Transaction.create({
+    required double amount,
+    required String category,
+    DateTime? date,
+    String? note,
+  }) {
+    return Transaction(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      amount: amount,
+      category: category,
+      categoryId: category,
+      date: date ?? DateTime.now(),
+      note: note,
+      type: TransactionType.expense,
+    );
+  }
 
   Transaction copyWith({
     String? id,

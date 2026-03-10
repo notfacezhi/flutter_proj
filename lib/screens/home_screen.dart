@@ -4,6 +4,7 @@ import '../services/transaction_service.dart';
 import '../models/transaction.dart';
 import '../widgets/transaction_card.dart';
 import '../widgets/pie_chart_component.dart';
+import 'add_transaction_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -59,7 +60,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _addTransaction() {
-    Navigator.pushNamed(context, '/add').then((_) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const AddTransactionScreen(),
+      ),
+    ).then((_) {
       _loadData();
     });
   }

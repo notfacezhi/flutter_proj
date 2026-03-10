@@ -47,6 +47,9 @@ dependencies:
   # Internationalization
   intl: ^0.18.1
 
+  # FontAwesome icons
+  font_awesome_flutter: ^10.7.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
